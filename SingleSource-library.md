@@ -2,12 +2,12 @@
 
 SingleSource library consists of communication channels which implements SC interfaces. There are nine main channels in the library.
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/32d6fadf-5f73-476a-b213-7c2023c9d3b9)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_channels.jpg)
 
 Target and Initiator are intended to connect two SC modules with 1:1 connection. Multi-target and Multi-initiator modules provides 1:N connection to connect multiple SC modules. FIFO is intended to connect two processes in the same module or to serve as a buffer for one process.  
 On-die port represents any external port to connect SC design to other IPs or fabric. Memory represents any kinds of on-chip SRAM, RF or ROM memory. Register is used to add state for METHOD process. The common use cases of the modules are given in the picture below.
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/7679f3b8-0da8-4426-99eb-55cc72a88c5d)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_usage.jpg)
 
 The Single Source modules work in two modes: cycle accurate (RTL) and approximate time (TLM). 
 Cycle accurate _RTL mode_ intended for hardware synthesis. In RTL mode the modules provide cycle accurate simulation.
@@ -144,7 +144,7 @@ Target and Initiator are channels intended to connect two user defined modules. 
 
 To connect two modules, Target placed in one modules, Initiator in another one. Target and Initiator should be connected to clock and reset with ```clk_nrst()``` function. Target and Initiator are connected to each other with method ```bind()```, called in their common parent module constructor. Both Target and Initiator have method ```bind()```, any of them can be called.  
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/522174f0-a369-4a19-a0a6-3428ea06b972)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_targ_init.jpg)
 
 ```cpp
 struct Producer : public sc_module {
@@ -278,7 +278,7 @@ There are three kinds of connections which could be organized:
 
 In combinational connection request part of connection contains ```core_req``` and ```core_data``` signals, which could be used directly or through the pipelining register (specified with second parameter of Target/Initiator constructor). There is no back-pressure signal, so Target process should be always ready to get request. Initiator process does not need to check ready to put request (method ```ready()``` always returns true).
 
-![image](uploads/a9a7909b9c9d800bbf84c91e6de1630b/image.png)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_comb_conn.jpg)
 
 Combinational connection is provided with last parameter of ```sct_target<>``` constructor or with using special target class ```sct_comb_target<>```.
 
@@ -360,7 +360,7 @@ In buffered connection ```core_ready``` signal is used as backpressure when Targ
 
 Request part of the connection contains ```core_req``` and ```core_data``` signals, which could be used directly or through the pipelining register (specified with second parameter of Target/Initiator constructor). The pipelining register is additional to the buffer register. Response part contains ```core_ready``` signal which is passed through register to avoid combinational loop. If target process is method this register explicitly added, if it is thread this register is implicitly provided by the process.
 
-![image](uploads/df601bc453d7f98b2cc732b2fd063b60/image.png)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_buff_conn.jpg)
 
 ```cpp
 struct Producer : public sc_module {
@@ -407,7 +407,7 @@ void add_fifo(bool sync_valid = 0,        // Is register required to pipeline co
                                           // First element to get is always initialized to zero 
 ```
 
-![image](uploads/bbf72beaba8f14b8b6a32f4b0ddd8216/image.png)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_buff_fifo_conn.jpg)
 
 ```cpp
 template<class T>
@@ -426,16 +426,16 @@ The discussed protocol considers buffered connection w/o FIFO. Request is taken 
 
 The first diagram below represents Target and Initiators accessed in thread processes. The second diagram represents Target and Initiators accessed in method processes.
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/9ea68373-864f-4805-ab25-b35a3a613854)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_prot_tt.jpg)
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/802b4235-6138-467e-ba80-cceaf2803a5e)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_prot_mm.jpg)
 
 
 # Signal and ports
 
 Signal can be used for inter-process communication between processes in the same module. For communication between processes in different modules input/output ports are used together with signal. 
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/f4e8483a-ae5c-41dc-8663-43792cb12bc7)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_sig_usage.jpg)
 
 Signal and output port implement ```sct_inout_if```, and can be written by one process. Signal, input and output ports implement ```sct_in_if```, and can be read by one or mode processes.
 
@@ -488,7 +488,7 @@ In RTL mode ```sct_signal``` is based on ```sc_signal```, ```sct_in```/```sct_ou
 
 The FIFO can be used for inter-process communication between processes in the same module and for storing requests inside one process. Also the FIFO could be used inside of Target as an extended buffer. 
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/819f4b74-98f3-4cf6-8862-6095046af5d7)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_fifo.jpg)
 
 The FIFO implements ```sct_fifo_if```. FIFO has size template parameter which is a positive number.
 ```cpp
@@ -599,7 +599,7 @@ void storeProc() {
 
 # Register
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/189d39aa-acef-4fe5-95c4-dafede072fbe)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_reg.jpg)
 
 Register is used to add state for METHOD process. Register is written in one method process and could be read in the same or other method process(es). Register is normally added to sensitivity list of process where it is read. Register can be read in thread process.
 
@@ -707,7 +707,7 @@ The same problem is actual for ```sct_signal```.
 
 Clock gate cell ```sct_clock_gate_cell``` and clock signal ```sct_clk_signal``` should be used together to connect clock input to gated clock source. ```sct_clk_signal``` is special signal without DC delay in written value becomes readable. 
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/d7aa4be4-cb65-492e-8001-fb0f3df439c4)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_clock.jpg)
 
 The code example illustrates using ```sct_clock_gate_cell``` and ```sct_clk_signal```.
 ```cpp
@@ -909,7 +909,7 @@ Target and Initiator can be instantiated in top module to be connected to the co
 
 Top module can contain Target which is not always ready and has no synchronous register. Top module can contain initiator which has no synchronous register. Top module cannot contain MultiTarget or MultiInitiator. Vector (```sc_vector```) of Target/Initiator in top module is supported.
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/e1e7a034-fb9e-4ef7-9ef2-d26d2d169c9f)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_top_mod.jpg)
 
 To connect testbench Target/Initiator to the correspondent top module Initiator/Target normal ```bind``` function is used always except multi-language simulation. For multi-language simulation if DUT is in SystemVerilog and testbench is in SystemC language, the simulation tool generates a special SystemC wrapper for DUT top module. To connect this wrapper to SystemC testbench ```SCT_BIND_CHANNEL``` macro should be used. ```SCT_BIND_CHANNEL``` macro cannot be applied to Target/Initiator with record type.
 
@@ -970,7 +970,7 @@ class MyModule : public sc_module {
 Target and Initiator can be connected through module hierarchy from child module up to parent module. To do that ```sc_port``` of  Initiator/Target in parent module should be used. 
 Ports (```sc_port```) of Target/Initiator contain pointer to them. To bind Initiator to Target through ports it needs to use ```get_instance()``` method which provides Target/Initiator from its port (see example below). 
 
-![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/3611103a-b8be-40c9-8599-fbd344342327)
+![image](https://github.com/mikhailmoiseev/systemc-compiler/blob/main/doc/pics/ss_parent_mod.jpg)
 
 
 ```cpp
@@ -1080,7 +1080,7 @@ void methProc() {
 }
 ```
 
-See more examples at https://github.com/intel-innersource/frameworks.design.systemc.sct-common/tree/singlsrc_timed/test/records/
+See more examples at https://github.com/mikhailmoiseev-innersource/frameworks.design.systemc.sct-common/tree/singlsrc_timed/test/records/
 
 # Debug
 
